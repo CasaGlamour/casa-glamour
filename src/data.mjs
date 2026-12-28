@@ -3,7 +3,7 @@
 
 export const site = {
   name: 'Casa Glamour',
-  url: 'https://casaglamour01.com',
+  url: 'https://casaglamour.github.io/casa-glamour', // cámbialo cuando casaglamour01.com funcione
   phone: '+34623156675',
   phoneText: '623 15 66 75',
   street: 'Rambla de Sant Domènec, 10, bajos',
