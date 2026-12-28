@@ -1,0 +1,21 @@
+{
+  "name": "casa-glamour",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "node test.mjs",
+    "build": "node build.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@fontsource-variable/albert-sans": "^6.0.0",
+    "@fontsource-variable/kalnia": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "potrace": "^2.1.8",
+    "three": "^0.188.0"
+  }
+}

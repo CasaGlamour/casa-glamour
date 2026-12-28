@@ -1,0 +1,11 @@
+origen,destino,texto del enlace,motivo
+index.html,unas-vic.html,Uñas,Puerta de la casa y pie
+index.html,pedicura-vic.html,Pedicura,Puerta de la casa y pie
+index.html,pestanas-cejas-vic.html,Pestañas y cejas,Puerta de la casa y pie
+index.html,micropigmentacion-vic.html,Dudas antes de decidirte,Servicio caro: resolver objeciones
+index.html,depilacion-cera-vic.html,Depilación con cera,Puerta de la casa y pie
+index.html,cabello-vic.html,Cabello,Puerta de la casa y pie
+cada servicio,index.html#cita,Revisar y pedir cita,Cerrar la reserva
+cada servicio,los otros cinco servicios,Nombre del servicio,Sección «Otras puertas de la casa»
+index.html#cita,privacidad.html,Privacidad,Junto al formulario
+404.html,index.html y los seis servicios,Volver al inicio,Recuperar la visita

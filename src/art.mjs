@@ -1,0 +1,40 @@
+// Ilustraciones SVG propias.
+import { tiaraLogo as T, rotuloLogo as W } from './logo.mjs';
+export const tiara = `<svg class="tiara" viewBox="0 0 ${T.w} ${T.h}" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${T.d}"/></svg>`;
+export const rotulo = `<svg class="rotulo" viewBox="0 0 ${W.w} ${W.h}" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="${W.d}"/></svg>`;
+
+const defs = `<defs><linearGradient id="oro" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#f8e7ab"/><stop offset=".45" stop-color="#d3a43f"/><stop offset=".6" stop-color="#fbeebd"/><stop offset="1" stop-color="#a87722"/></linearGradient><linearGradient id="brillo" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".0"/><stop offset=".18" stop-color="#fff" stop-opacity=".75"/><stop offset=".3" stop-color="#fff" stop-opacity=".05"/><stop offset=".85" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient></defs>`;
+const petal = (x, y, r, c = '#d6337c') => `<g transform="translate(${x} ${y}) rotate(${r})" fill="${c}"><path d="M0 0C-9-6-9-18 0-24 9-18 9-6 0 0Z"/><path d="M0 0C-9-6-9-18 0-24 9-18 9-6 0 0Z" transform="rotate(120)"/><path d="M0 0C-9-6-9-18 0-24 9-18 9-6 0 0Z" transform="rotate(240)"/><circle r="3" fill="#fff3d0"/></g>`;
+const lashes = Array.from({ length: 15 }, (_, i) => {
+  const t = i / 14, x = 42 + t * 176, y = 262 - Math.sin(t * Math.PI) * 62, a = -2.3 + t * 1.6, l = 34 + Math.sin(t * Math.PI) * 18;
+  return `M${x.toFixed(1)} ${y.toFixed(1)}q${(Math.cos(a) * l * 0.35).toFixed(1)} ${(Math.sin(a) * l * 0.35).toFixed(1)} ${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l).toFixed(1)}`;
+}).join('');
+const strands = Array.from({ length: 17 }, (_, i) => {
+  const x = 38 + i * 11.5, k = i % 2 ? 26 : -22;
+  return `<path d="M${x} 60C${x + k} 150 ${x - k} 230 ${x + k * 0.6} 300S${x - k} 380 ${x + k * 0.4} 430" stroke="${['#5b2418', '#8a3b22', '#b8683a', '#3b160f'][i % 4]}" stroke-width="13" fill="none" stroke-linecap="round"/>`;
+}).join('');
+
+export const art = {
+  unas: `<svg viewBox="0 0 260 440" aria-hidden="true">${defs}<rect x="98" y="92" width="64" height="150" rx="12" fill="url(#oro)"/><path d="M86 238h88v26c32 8 48 28 48 60v66c0 22-14 34-36 34H74c-22 0-36-12-36-34v-66c0-32 16-52 48-60Z" fill="var(--laca)"/><path d="M86 238h88v26c32 8 48 28 48 60v66c0 22-14 34-36 34H74c-22 0-36-12-36-34v-66c0-32 16-52 48-60Z" fill="url(#brillo)"/><g color="#fff3d0">${tiara.replace('<svg ', '<svg x="76" y="312" width="108" height="64" ')}</g></svg>`,
+  pies: `<svg viewBox="0 0 260 440" aria-hidden="true">${defs}<ellipse cx="130" cy="300" rx="112" ry="40" fill="url(#oro)"/><ellipse cx="130" cy="296" rx="101" ry="32" fill="#bfe3da"/><g fill="none" stroke="#fff" stroke-width="3"><ellipse cx="120" cy="296" rx="30" ry="8"/><ellipse cx="120" cy="296" rx="56" ry="16" opacity=".7"/><ellipse cx="120" cy="296" rx="82" ry="24" opacity=".4"/></g><path d="M18 300c4 78 46 122 112 122s108-44 112-122c-10 26-54 40-112 40S28 326 18 300Z" fill="url(#oro)"/>${petal(78, 288, 20)}${petal(176, 300, 70, '#f06aa3')}${petal(150, 280, 140)}<g fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".55"><path d="M90 232c-16-22 16-34 0-58"/><path d="M130 224c-16-22 16-34 0-58"/><path d="M170 232c-16-22 16-34 0-58"/></g></svg>`,
+  mirada: `<svg viewBox="0 0 260 440" aria-hidden="true">${defs}<path d="M42 262Q130 138 218 262 130 352 42 262Z" fill="#fff6f3"/><circle cx="130" cy="258" r="43" fill="#12603e"/><circle cx="130" cy="258" r="30" fill="none" stroke="url(#oro)" stroke-width="7"/><circle cx="130" cy="258" r="18" fill="#04100a"/><path d="M112 246v-12a7 7 0 0 1 14 0v12Z" fill="#fff"/><path d="M42 262Q130 138 218 262" fill="none" stroke="#1c070d" stroke-width="8" stroke-linecap="round"/><path d="${lashes}" fill="none" stroke="#1c070d" stroke-width="5" stroke-linecap="round"/><path d="M34 152c50-46 128-50 192-4-60-24-126-20-192 4Z" fill="#3a141b"/></svg>`,
+  micropigmentacion: `<svg viewBox="0 0 260 440" aria-hidden="true">${defs}<g transform="rotate(28 130 250)"><rect x="106" y="60" width="48" height="190" rx="24" fill="url(#oro)"/><rect x="106" y="150" width="48" height="16" fill="#0b2b1d"/><path d="M108 250h44l-12 66h-20Z" fill="#0b2b1d"/><path d="M126 316h8l-4 34Z" fill="#fbecea"/></g><path d="M30 404c40-44 112-58 196-22" fill="none" stroke="var(--laca)" stroke-width="12" stroke-linecap="round"/></svg>`,
+  cera: `<svg viewBox="0 0 260 440" aria-hidden="true">${defs}<path d="M44 262h172v112c0 30-18 48-48 48H92c-30 0-48-18-48-48Z" fill="#fff6f3"/><path d="M44 262h172v26c-8 22-24 22-30 2-6 60-34 60-38 6-8 26-26 26-32 0-6 40-30 36-34 0-8 18-30 16-38-10Z" fill="url(#oro)"/><ellipse cx="130" cy="262" rx="86" ry="20" fill="#f3cf72"/><g transform="rotate(20 150 180)"><rect x="140" y="52" width="24" height="206" rx="12" fill="#c98f5a"/><path d="M136 176h32v64a16 16 0 0 1-32 0Z" fill="url(#oro)"/></g></svg>`,
+  cabello: `<svg viewBox="0 0 260 440" aria-hidden="true">${defs}${strands}<g><rect x="22" y="196" width="216" height="26" rx="8" fill="url(#oro)"/>${Array.from({ length: 18 }, (_, i) => `<rect x="${30 + i * 11.4}" y="216" width="5" height="62" rx="2.5" fill="url(#oro)"/>`).join('')}</g></svg>`,
+};
+
+// Medio rostro; el otro medio se refleja.
+const r = (n) => { const x = Math.sin(n * 57.3 + 2) * 9973; return x - Math.floor(x); };
+const N = 92;
+const brow = Array.from({ length: N }, (_, i) => {
+  const t = i / (N - 1), x = 338 + t * 142, y = 270 - Math.sin(Math.pow(t, 1.15) * Math.PI * 0.84) * 36 + (r(i) - 0.4) * 17 * Math.pow(1 - t, 0.6), a = -1.2 + Math.pow(t, 0.65) * 1.5, l = 25 - t * 7;
+  return `<path pathLength="1" style="--i:${t.toFixed(3)}" d="M${x.toFixed(1)} ${y.toFixed(1)}q${(Math.cos(a) * l * 0.45).toFixed(1)} ${(Math.sin(a) * l * 0.75).toFixed(1)} ${(Math.cos(a) * l + 4).toFixed(1)} ${(Math.sin(a) * l * 0.8).toFixed(1)}"/>`;
+}).join('');
+const down = Array.from({ length: 13 }, (_, i) => {
+  const t = (i + 1) / 13, x = 346 + t * 126, y = 334 + Math.sin(t * Math.PI) * 27 - t * 9, l = 12 + t * 14, a = 1.75 - t * 1.1;
+  return `M${x.toFixed(1)} ${y.toFixed(1)}q${(Math.cos(a) * l * 0.4).toFixed(1)} ${(Math.sin(a) * l * 0.8).toFixed(1)} ${(Math.cos(a) * l).toFixed(1)} ${(Math.sin(a) * l * 0.85).toFixed(1)}`;
+}).join('');
+const half = `<g id="medio"><g class="linea"><path d="M300 74C420 70 504 168 498 318c-4 116-58 236-138 296-22 16-40 22-60 22"/><path d="M300 74c70 34 150 100 176 200M300 74c96 0 210 60 226 200 14 116-30 160-8 262 10 46 40 70 40 118"/><path d="M382 600c0 50 6 84 66 108"/><path d="M350 312c30-24 88-26 120-6"/><path d="M322 338c0 50 8 84 16 108 4 22-10 30-24 24M300 482c8 0 12-3 16-8"/></g><g class="ceja">${brow}</g><path class="linea" d="M346 334c30 34 94 32 126-9"/><path class="linea" d="${down}"/><path class="liner" pathLength="1" d="M346 334c30 34 94 32 126-9l22-19"/><path class="labio" d="M300 545c10-14 24-16 38-8 18 9 34 14 52 14-20 38-54 56-90 56Z"/><path class="contorno" pathLength="1" d="M300 545c10-14 24-16 38-8 18 9 34 14 52 14-20 38-54 56-90 56"/><path class="boca" d="M300 565c10 5 20 3 34 1s36-2 56-15"/></g>`;
+export const face = `<svg id="face" viewBox="40 -30 520 750" role="img" aria-label="Rostro dibujado en línea dorada donde aparecen las cejas, la línea del ojo y los labios">${half}<use href="#medio" transform="matrix(-1 0 0 1 600 0)"/><g class="corona">${tiara.replace('<svg ', '<svg x="192" y="-22" width="216" height="128" ')}</g></svg>`;
+
+export const broken = `<svg viewBox="0 0 260 360" aria-hidden="true">${defs}<path d="M60 330c-14-70-10-130 0-176l34 26 28-34 30 38 24-30 26 22c8 50 10 100-2 154-40 22-100 22-140 0Z" fill="#8f1026"/><path d="M60 330c-14-70-10-130 0-176l34 26 28-34 30 38 24-30 26 22c8 50 10 100-2 154-40 22-100 22-140 0Z" fill="url(#brillo)"/><g transform="translate(26 -14) rotate(9 130 90)"><path d="M62 128C74 62 104 22 132 14c30 12 56 52 68 118l-26-20-24 30-30-38-28 34Z" fill="#8f1026"/><path d="M62 128C74 62 104 22 132 14c30 12 56 52 68 118l-26-20-24 30-30-38-28 34Z" fill="url(#brillo)"/></g></svg>`;

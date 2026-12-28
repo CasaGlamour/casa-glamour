@@ -1,0 +1,5 @@
+url_antigua,url_nueva,codigo,nota
+http://casaglamour01.com/*,https://casaglamour01.com/:splat,301,Forzar HTTPS
+https://www.casaglamour01.com/*,https://casaglamour01.com/:splat,301,Una sola versión del dominio
+/index.html,/,301,Portada única
+[DATO: URL de la web anterior],[DATO: URL nueva],301,El dominio no resolvía el 28/12/2026. Completar si hubo una web antes
