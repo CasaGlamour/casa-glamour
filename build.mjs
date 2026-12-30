@@ -102,7 +102,7 @@ ${table('tradicional', ['Manicura exprés tradicional', 'Manicura básica tradic
 
 const home = `
 <section id="hero"><div class="halo" aria-hidden="true"></div><h1><span data-kinetic>Casa Glamour</span></h1>
-<div class="hero-row"><p>Uñas, pestañas, cejas y micropigmentación en la Rambla de Sant Domènec de Vic.</p><div class="ctas"><a class="btn" href="${waHola}">Pedir cita por WhatsApp</a><a class="btn ghost" href="#carta">Ver carta y precios</a></div></div><div class="nogl-tiara">${tiara}</div></section>
+<div class="hero-row"><p>Uñas, pestañas, cejas y micropigmentación en la Rambla de Sant Domènec de Vic.</p><div class="ctas"><a class="btn" href="${waHola}">Pedir cita por WhatsApp</a><a class="btn ghost" href="#carta">Ver carta y precios</a></div></div><a class="baja" href="#tuya">Baja, hay más<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v17M4.5 12.5 12 20l7.5-7.5"/></svg></a><div class="nogl-tiara">${tiara}</div></section>
 
 <section id="tuya"><div class="panel"><h2>Diseña la tuya</h2><p>Elige color, forma y acabado. La web se pinta contigo.</p>
 <fieldset><legend>Color</legend><div class="swatches">${colors.map(([n, c, k], i) => `<button type="button" data-color="${c}" data-name="${n}" data-ink="${k}" aria-pressed="${!i}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div></fieldset>
