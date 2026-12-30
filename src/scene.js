@@ -1,4 +1,4 @@
-// Escena WebGL: la tiara del logo oficial en oro, un abanico de uñas, la hiedra del salón y la uña que se pinta con el scroll.
+// Escena WebGL: la tiara del logo oficial en oro, la hiedra del salón y la uña que diseña la clienta.
 import * as THREE from 'three';
 import { SVGLoader } from 'three/examples/jsm/loaders/SVGLoader.js';
 import { tiaraLogo } from './logo.mjs';
@@ -46,7 +46,7 @@ function nailGeometry() {
 }
 
 // Mezcla dos formas y reescribe los vértices. y = 0 es la cutícula.
-function writeNail(g, a, b, t, thick = 1) {
+function writeNail(g, a, b, t, thick) {
   const A = PROFILE[a], B = PROFILE[b], p = g.attributes.position.array;
   const L = 2.3 * mix(A.len, B.len, t), W = 0.58, spread = 1.15, sinS = Math.sin(spread), cosS = Math.cos(spread);
   for (let r = 0; r <= ROWS; r++) {
@@ -70,7 +70,7 @@ function nailMaterial(color, paint = 1) {
   const m = new THREE.MeshPhysicalMaterial({ color: '#fff', roughness: 0.32, clearcoat: 1, clearcoatRoughness: 0.03, side: THREE.DoubleSide });
   const u = {
     uColor: { value: new THREE.Color(color) }, uTip: { value: new THREE.Color('#fffaf6') },
-    uPaint: { value: paint }, uFrench: { value: 0 }, uGlitter: { value: 0 }, uMatte: { value: 0 }, uCoat: { value: 1 }, uCuticle: { value: 0 },
+    uPaint: { value: paint }, uFrench: { value: 0 }, uGlitter: { value: 0 }, uMatte: { value: 0 },
   };
   m.userData.u = u;
   m.onBeforeCompile = (s) => {
@@ -80,17 +80,15 @@ function nailMaterial(color, paint = 1) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
         varying vec2 vNail;
-        uniform vec3 uColor, uTip; uniform float uPaint, uFrench, uGlitter, uMatte, uCoat, uCuticle;
+        uniform vec3 uColor, uTip; uniform float uPaint, uFrench, uGlitter, uMatte;
         float h21(vec2 p){ p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
         float gPaint; float gSpark;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float u2 = vNail.x * vNail.x;
         vec3 natural = mix(vec3(.80,.35,.31), vec3(.86,.44,.39), smoothstep(-.2,.8,vNail.y));
         float moon = 1. - smoothstep(.75, 1.05, length(vec2(vNail.x / .72, (vNail.y - .02) / .17)));
-        natural = mix(natural, vec3(.95,.70,.64), moon * .8 * (1. - uCuticle));
+        natural = mix(natural, vec3(.95,.70,.64), moon * .8);
         natural = mix(natural, vec3(.95,.86,.78), smoothstep(.0, .035, vNail.y - (.8 - .12 * u2)) * .9);
-        float skin = 1. - smoothstep(0., .03, vNail.y - uCuticle * (.13 + .05 * u2 + .012 * sin(vNail.x * 14.)));
-        natural = mix(natural, vec3(.62,.24,.18), skin * step(.001, uCuticle));
         float edge = uPaint * 1.14 - .07 + .022 * sin(vNail.x * 8. + 1.) + .012 * sin(vNail.x * 21.);
         gPaint = 1. - smoothstep(edge - .006, edge + .006, vNail.y);
         vec3 lac = mix(uColor, uTip, uFrench * smoothstep(0., .008, vNail.y - (.79 - .15 * u2)));
@@ -100,12 +98,12 @@ function nailMaterial(color, paint = 1) {
         lac = mix(lac, mix(lac, vec3(1., .93, .75), .75), step(.62, h21(cell + 7.)) * flake * uGlitter);
         lac *= 1. - .25 * smoothstep(edge - .05, edge, vNail.y) * step(uPaint, .995);
         diffuseColor.rgb = mix(natural, lac, gPaint);`)
-      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = mix(mix(.62, .3, uCoat), mix(.26, .62, uMatte), gPaint);`)
+      .replace('#include <roughnessmap_fragment>', `float roughnessFactor = mix(.3, mix(.26, .62, uMatte), gPaint);`)
       .replace('#include <metalnessmap_fragment>', `float metalnessFactor = gSpark > .35 * uGlitter && uGlitter > 0. ? .8 * uGlitter * gPaint : 0.;`)
       .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
         normal = normalize(normal + (vec3(h21(cell + 1.), h21(cell + 2.), h21(cell + 3.)) - .5) * 1.2 * flake * uGlitter * gPaint);`)
       .replace('#include <lights_physical_fragment>', `#include <lights_physical_fragment>
-        material.clearcoat *= mix(uCoat, 1. - uMatte, gPaint);`);
+        material.clearcoat *= mix(1., 1. - uMatte, gPaint);`);
   };
   return m;
 }
@@ -182,31 +180,12 @@ export function createScene(canvas, { calm }) {
 
   // Tiara
   const gold = new THREE.MeshStandardMaterial({ color: '#f3cd74', metalness: 1, roughness: 0.27, emissive: '#6b4710', emissiveIntensity: 0.55 });
-  const crown = new THREE.Group();
-  scene.add(crown);
   const tiara = new THREE.Mesh(tiaraGeometry(TIARA), gold);
   scene.add(tiara);
-  // Abanico de uñas detrás de la tiara. La del centro es la protagonista.
-  const R = 1.42, N = 9, tones = ['#eeb0a8', '#c9246d', '#d9a437', '#0f5a3a'];
-  const nails = [];
-  for (let i = 0; i < N; i++) {
-    const from = i - (N - 1) / 2;
-    if (!from) continue;
-    const a = Math.PI / 2 - from * 0.335, t = Math.abs(from) - 1;
-    const g = nailGeometry();
-    writeNail(g, 'almendra', 'almendra', 0);
-    const mesh = new THREE.Mesh(g, nailMaterial(tones[t]));
-    const paint = mesh.material.userData.u;
-    paint.uFrench.value = +(t === 0);
-    paint.uGlitter.value = +(t === 2);
-    mesh.scale.setScalar(0.6 - t * 0.035);
-    crown.add(mesh);
-    nails.push({ mesh, a, k: (i * 7) % 5, z: -0.38 - (t % 2 ? 0.02 : 0.16) });
-  }
 
-  // Uña protagonista: es la central de la tiara
+  // Uña del configurador
   const heroG = nailGeometry();
-  const heroM = nailMaterial('#8f1026');
+  const heroM = nailMaterial('#c9246d');
   const hero = new THREE.Mesh(heroG, heroM);
   scene.add(hero);
   const U = heroM.userData.u;
@@ -232,7 +211,7 @@ export function createScene(canvas, { calm }) {
   petals.frustumCulled = false;
   scene.add(petals);
 
-  const O = new THREE.Object3D(), a3 = new THREE.Vector3(), b3 = new THREE.Vector3(), qa = new THREE.Quaternion(), qb = new THREE.Quaternion(), E = new THREE.Euler(), sc = new THREE.Vector3();
+  const O = new THREE.Object3D(), TOP = 1.3;
   let halfW = 5, halfH = 3.75, wide = true, vh = 1, spin = 0, spinV = 0, burst = 0, last = '', time = 0;
   const cur = { shapeA: 'almendra', shapeB: 'almendra', t: 1 };
   const look = { x: 0, y: 0 };
@@ -251,7 +230,7 @@ export function createScene(canvas, { calm }) {
   }
   resize();
 
-  // s: { hero: 0..1, step: 0..5, exit: px recorridos tras el configurador, px, py: puntero -1..1 }
+  // s: { hero: 0..1 al salir de la portada, panel: 0..1 al entrar el configurador, exit: px recorridos después, px, py: puntero -1..1 }
   function render(s, dt) {
     time += calm ? 0 : dt;
     spinV *= Math.exp(-dt * 2.2);
@@ -262,52 +241,29 @@ export function createScene(canvas, { calm }) {
     burst = Math.max(0, burst - dt * 0.35);
 
     const out = ease(clamp(s.hero)), k = wide ? 1 : clamp(halfW / 2.95, 0.5, 1);
-    crown.visible = s.hero < 0.995;
-    crown.position.set(0, wide ? -0.02 : 0.72, 0);
-    crown.scale.setScalar(k * 0.98);
-    crown.rotation.set(0.04 + look.y * 0.1, spin + look.x * 0.32 + Math.sin(time * 0.5) * 0.14, 0);
-    for (const n of nails) {
-      const r = R + out * (5 + n.k * 0.8);
-      n.mesh.position.set(Math.cos(n.a) * r, Math.sin(n.a) * r, n.z + out * (2 + n.k));
-      n.mesh.rotation.set(-0.08 + out * (1.5 + n.k * 0.5), out * n.k, n.a - Math.PI / 2 + out * (n.k - 2));
-    }
+    const cy = wide ? 0.2 : 0.62, rx = 0.04 + look.y * 0.1, ry = spin + look.x * 0.32 + Math.sin(time * 0.5) * 0.14;
     // La tiara vuela hasta el logo de la cabecera
     const fly = ease(clamp(s.hero * 1.25)), dock = s.dock;
     tiara.visible = fly < 0.995;
-    tiara.position.set(mix(0, dock.x * halfW, fly), mix(crown.position.y - 0.74 * k, dock.y * halfH, fly) + Math.sin(fly * Math.PI) * 0.5, 0.35 * (1 - fly));
-    tiara.scale.setScalar(k * mix(1, (dock.w * halfW * 2) / (TIARA * k), fly));
-    tiara.rotation.set(crown.rotation.x * (1 - fly), crown.rotation.y * (1 - fly) + fly * Math.PI * 2, 0);
+    tiara.position.set(mix(0, dock.x * halfW, fly), mix(cy - 0.3 * k, dock.y * halfH, fly) + Math.sin(fly * Math.PI) * 0.5, 0.35 * (1 - fly));
+    tiara.scale.setScalar(mix(k * TOP, (dock.w * halfW * 2) / TIARA, fly));
+    tiara.rotation.set(rx * (1 - fly), ry * (1 - fly) + fly * Math.PI * 2, 0);
 
-    // Uña central: de la tiara al primer plano
-    crown.updateMatrixWorld();
-    a3.set(0, R, -0.3).applyMatrix4(crown.matrixWorld);
-    qa.setFromEuler(crown.rotation).multiply(qb.setFromEuler(E.set(-0.08, 0, 0)));
-    const t = ease(s.panel), big = wide ? 1.75 : mix(1.12, 0.74, t), x = wide ? halfW * 0.24 : 0, y = (wide ? -2.25 : mix(-0.55, 0.95, t)) + (s.exit / vh) * halfH * 2;
-    b3.set(x, y, 1);
-    const st = s.step, wob = Math.sin(time * 0.7) * 0.06;
-    qb.setFromEuler(E.set(-0.05 + look.y * 0.15, -0.35 + look.x * 0.45 + wob + seg(st, 1, 2) * 0.5 - seg(st, 3, 4) * 0.35, 0.06 + seg(st, 0.6, 1.4) * -0.12));
-    hero.position.lerpVectors(a3, b3, out);
-    hero.position.z += Math.sin(out * Math.PI) * 1.6;
-    hero.quaternion.slerpQuaternions(qa, qb, out);
-    hero.scale.setScalar(mix(0.62 * k * 0.98, big, out));
-
-    // Ritual: 0 retirar, 1 limar, 2 cutícula, 3 base, 4 color
-    const inTuya = st >= 4.98;
-    U.uPaint.value = st < 3.9 ? 1 - seg(st, 0.05, 0.8) : seg(st, 4, 4.85);
-    if (U.uPaint.value < 0.001) U.uPaint.value = -0.1;
-    U.uColor.value.set('#8f1026');
-    if (st > 3) U.uColor.value.copy(pick.color);
-    U.uCuticle.value = s.hero < 0.5 ? 0 : 1 - seg(st, 2.05, 2.8);
-    U.uCoat.value = s.hero < 0.3 ? 1 : seg(st, 3.05, 3.7);
-    const on = inTuya ? 1 : 0, f = 1 - Math.exp(-dt * 7);
-    U.uFrench.value += (pick.french * on - U.uFrench.value) * f;
-    U.uGlitter.value += (pick.glitter * on - U.uGlitter.value) * f;
-    U.uMatte.value += (pick.matte * on - U.uMatte.value) * f;
-    let A = 'almendra', B = 'cuadrada', T = seg(s.hero, 0.3, 0.9);
-    if (st > 0.9) { A = 'cuadrada'; B = 'almendra'; T = seg(st, 1.05, 1.8); }
-    if (inTuya) { cur.t = Math.min(1, cur.t + dt * 2.6); A = cur.shapeA; B = cur.shapeB; T = ease(cur.t); }
-    const thick = 0.75 + seg(st, 3.05, 3.7) * 0.75, sig = A + B + T.toFixed(3) + thick.toFixed(2);
-    if (sig !== last) { writeNail(heroG, A, B, T, thick); last = sig; }
+    // La uña sube con el configurador y se pinta al llegar
+    hero.visible = s.panel > 0.01;
+    const t = ease(s.panel), big = wide ? 1.75 : 0.74;
+    hero.position.set(wide ? halfW * 0.24 : 0, mix(-halfH - 3, wide ? -2.25 : 0.95, t) + (s.exit / vh) * halfH * 2, 1);
+    hero.rotation.set(-0.05 + look.y * 0.15, look.x * 0.45 + Math.sin(time * 0.7) * 0.06 - 0.2 - (1 - t) * 2, -0.06);
+    hero.scale.setScalar(big);
+    U.uPaint.value = seg(s.panel, 0.55, 1) || -0.1;
+    U.uColor.value.copy(pick.color);
+    const f = 1 - Math.exp(-dt * 7);
+    U.uFrench.value += (pick.french - U.uFrench.value) * f;
+    U.uGlitter.value += (pick.glitter - U.uGlitter.value) * f;
+    U.uMatte.value += (pick.matte - U.uMatte.value) * f;
+    cur.t = Math.min(1, cur.t + dt * 2.6);
+    const sig = cur.shapeA + cur.shapeB + cur.t.toFixed(3);
+    if (sig !== last) { writeNail(heroG, cur.shapeA, cur.shapeB, ease(cur.t), 1.5); last = sig; }
 
     // Hiedra
     leaves.visible = s.hero < 0.98;

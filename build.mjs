@@ -74,13 +74,6 @@ ${bare ? '' : '<script src="app.js" defer></script>'}</head>
 }
 
 /* ---------------- Portada ---------------- */
-const ritual = [
-  ['Retirar', 'Fuera el esmalte anterior, sin rascar la uña.'],
-  ['Limar', 'Corte y forma. De cuadrada a almendra, lo decides tú.'],
-  ['Cuidar', 'La cutícula se trabaja a fondo. Aquí se nota la diferencia.'],
-  ['Reforzar', 'Una base que da cuerpo a la uña antes del color.'],
-  ['Pintar', 'Semipermanente, de la cutícula a la punta.'],
-];
 const colors = [['Buganvilla', '#c9246d', '#fff'], ['Cereza', '#9b1128', '#fff'], ['Leche', '#f3c3bc', '#3a0d18'], ['Musgo', '#14583a', '#fff'], ['Oro', '#d9ae4a', '#2b1c02'], ['Coral', '#f0644f', '#2c0703'], ['Lila', '#a88bd6', '#1c0f33'], ['Cielo', '#7fb4d8', '#07202f'], ['Chocolate', '#4a2118', '#fff'], ['Nata', '#fbf1ea', '#3a0d18']];
 const shapes = ['almendra', 'ovalada', 'cuadrada', 'bailarina', 'stiletto'];
 const icon = { almendra: 'M12 3c6 8 7 14 7 22a7 7 0 0 1-14 0c0-8 1-14 7-22Z', ovalada: 'M12 5c5 0 7 6 7 12v8a7 7 0 0 1-14 0v-8c0-6 2-12 7-12Z', cuadrada: 'M5 6h14v19a7 7 0 0 1-14 0Z', bailarina: 'M8.500 3h7L19 16v9a7 7 0 0 1-14 0v-9Z', stiletto: 'M12 0c3 9 7 16 7 25a7 7 0 0 1-14 0c0-9 4-16 7-25Z' };
@@ -103,43 +96,38 @@ ${rows.map(([h, c]) => `<tr><th scope="row">${h}</th>${c.map((x) => `<td>${x}</t
 <tr><th scope="row">Tiempo</th>${it.map((i) => `<td>${duration(i[1])}</td>`).join('')}</tr><tr class="price"><th scope="row">Precio</th>${it.map((i) => `<td><b>${priceOf(i)}</b></td>`).join('')}</tr><tr><td></td>${it.map((i) => `<td>${add(i)}</td>`).join('')}</tr></tbody></table>`;
 };
 
+const compara = `<section id="compara" data-show="semi"><div class="wrap"><div class="head"><h2>Exprés, básica o completa</h2><div class="pills"><button type="button" data-kind="semi" aria-pressed="true">Semipermanente</button><button type="button" data-kind="tradicional" aria-pressed="false">Tradicional</button></div></div>
+<div class="tables">${table('semi', ['Manicura exprés semipermanente', 'Manicura básica semipermanente', 'Manicura completa semipermanente'], [['Corte y limado', col('Sí', 'Sí', 'Sí')], ['Cutículas', col('No', 'Básico', 'A fondo')], ['Base de refuerzo', col('No', 'No', 'Sí')], ['Un color', col('Sí', 'Sí', 'Sí')]])}
+${table('tradicional', ['Manicura exprés tradicional', 'Manicura básica tradicional', 'Manicura completa tradicional'], [['Corte y limado', col('Sí', 'Sí', 'Sí')], ['Cutículas', col('No', 'Básico', 'A fondo')], ['Hidratación', col('No', 'No', 'Sí')], ['Un color', col('Sí', 'Sí', 'Sí')]])}</div></div></section>`;
+
 const home = `
 <section id="hero"><div class="halo" aria-hidden="true"></div><h1><span data-kinetic>Casa Glamour</span></h1>
 <div class="hero-row"><p>Uñas, pestañas, cejas y micropigmentación en la Rambla de Sant Domènec de Vic.</p><div class="ctas"><a class="btn" href="${waHola}">Pedir cita por WhatsApp</a><a class="btn ghost" href="#carta">Ver carta y precios</a></div></div><div class="nogl-tiara">${tiara}</div></section>
 
-<section id="ritual" aria-label="Los cinco pasos de la manicura completa"><div class="pin under" aria-hidden="true">${ritual.map(([v]) => `<div class="step"><span class="verb">${v}</span></div>`).join('')}</div><div class="pin over">
-<ol>${ritual.map(([v, t]) => `<li class="step"><h2 class="verb front">${v}</h2><p>${t}</p></li>`).join('')}</ol>
-<div class="dots" aria-hidden="true">${ritual.map(() => '<i></i>').join('')}</div></div></section>
-
-<section id="tuya"><div class="panel"><h2>Ahora, la tuya</h2><p>Elige color, forma y acabado. La web se pinta contigo.</p>
+<section id="tuya"><div class="panel"><h2>Diseña la tuya</h2><p>Elige color, forma y acabado. La web se pinta contigo.</p>
 <fieldset><legend>Color</legend><div class="swatches">${colors.map(([n, c, k], i) => `<button type="button" data-color="${c}" data-name="${n}" data-ink="${k}" aria-pressed="${!i}" aria-label="${n}" style="--c:${c}"></button>`).join('')}</div></fieldset>
 <fieldset><legend>Forma</legend><div class="shapes">${shapes.map((s, i) => `<button type="button" data-shape="${s}" aria-pressed="${!i}"><svg viewBox="0 0 24 33" aria-hidden="true"><path d="${icon[s]}"/></svg>${s}</button>`).join('')}</div></fieldset>
 <fieldset><legend>Acabado</legend><div class="pills">${['brillo', 'mate', 'francesa', 'purpurina'].map((s, i) => `<button type="button" data-finish="${s}" aria-pressed="${!i}">${s}</button>`).join('')}</div></fieldset>
 <p class="res" id="tuya-res" aria-live="polite">Buganvilla, almendra, brillo</p><a class="btn" id="tuya-wa" href="${waHola}">Enviar mi diseño por WhatsApp</a><p class="fine">Te confirmamos precio y si se puede hacer sobre tu uña.</p></div></section>
 
-<section id="compara" data-show="semi"><div class="wrap"><div class="head"><h2>Exprés, básica o completa</h2><div class="pills"><button type="button" data-kind="semi" aria-pressed="true">Semipermanente</button><button type="button" data-kind="tradicional" aria-pressed="false">Tradicional</button></div></div>
-<div class="tables">${table('semi', ['Manicura exprés semipermanente', 'Manicura básica semipermanente', 'Manicura completa semipermanente'], [['Corte y limado', col('Sí', 'Sí', 'Sí')], ['Cutículas', col('No', 'Básico', 'A fondo')], ['Base de refuerzo', col('No', 'No', 'Sí')], ['Un color', col('Sí', 'Sí', 'Sí')]])}
-${table('tradicional', ['Manicura exprés tradicional', 'Manicura básica tradicional', 'Manicura completa tradicional'], [['Corte y limado', col('Sí', 'Sí', 'Sí')], ['Cutículas', col('No', 'Básico', 'A fondo')], ['Hidratación', col('No', 'No', 'Sí')], ['Un color', col('Sí', 'Sí', 'Sí')]])}</div></div></section>
+<section id="casa"><div class="wrap"><div class="head"><h2>Pasa, la casa está abierta</h2><p>Toca una puerta para ver el servicio.</p></div></div><div id="track">
+${rooms.map((r) => `<a class="arch ${r.id}" href="${r.slug}.html"><span class="frame"><span class="inside">${art[r.id]}</span><span class="leaf l"></span><span class="leaf r"></span></span><span class="label"><b>${r.name}</b><span>desde ${from(r.id)}</span></span></a>`).join('')}</div></section>
 
-<section id="manos"><div class="wrap"><div class="head"><h2>Hechas en esta mesa</h2><p>Uñas reales, fotos del salón. Si te gustan unas, tócalas y te llevan a WhatsApp.</p></div></div><div class="hand">${[0, 1, 2, 3, 4].map((k) => `<div class="finger">${nail(photos[k])}${nail(photos[k + 5])}</div>`).join('')}</div></section>
+<section id="manos"><div class="wrap"><div class="head"><h2>Hechas en esta mesa</h2><p>Uñas reales, fotos del salón. Si te gustan unas, tócalas y te llevan a WhatsApp.</p></div></div><div class="nails">${photos.map(nail).join('')}</div></section>
 
-<section id="entrada" aria-label="La entrada y el interior del salón"><div class="pin"><div class="window"><div class="facade">${img('fachada', 'Fachada de Casa Glamour: arco de piedra con el rótulo sobre hiedra', 1200, 1200)}</div><div class="indoor">${img('interior', 'Interior del salón, con hiedra en el techo, bombillas colgadas de cuerdas y la mesa de manicura', 1300, 1300)}</div></div><p class="say one">Este es el arco.</p><p class="say two">Y dentro, un jardín.</p></div></section>
+<section id="mirada"><canvas id="eye" role="img" aria-label="Ojo ilustrado cuyas pestañas ganan volumen según el efecto elegido"></canvas>
+<div class="eye-copy"><h2>¿Cuánta mirada quieres?</h2><div class="looks">${looks.map(([n, , t], k) => { const i = find(n); return `<div class="look${k ? '' : ' on'}"><h3>${i[0].replace('Extensiones ', '')}</h3><p>${t}</p><p class="meta"><b>${euro(i[2])}</b><span>${duration(i[1])}</span></p>${add(i)}</div>`; }).join('')}</div>
+<div class="pills levels" role="group" aria-label="Efecto de las extensiones">${looks.map(([, s], i) => `<button type="button" data-level="${i}" aria-pressed="${!i}">${s}</button>`).join('')}</div></div></section>
 
-<section id="casa"><div class="pin"><div id="track"><div class="intro"><h2>Pasa, la casa está abierta</h2><p>Seis puertas. Detrás de cada una, un oficio.</p></div>
-${rooms.map((r) => `<a class="arch ${r.id}" href="${r.slug}.html"><span class="frame"><span class="inside">${art[r.id]}</span><span class="leaf l"></span><span class="leaf r"></span></span><span class="label"><b>${r.name}</b><span>desde ${from(r.id)}</span></span></a>`).join('')}</div></div></section>
+<section id="micro"><div class="micro-copy"><h2>Te despiertas y ya está puesta</h2><div class="acts">${micro.map(([n, s, t], k) => { const i = find(n); return `<div class="act${k ? '' : ' on'}"><h3>${s}</h3><p>${t}</p><p class="meta"><b>${euro(i[2])}</b><span>${duration(i[1])}</span></p>${add(i)}</div>`; }).join('')}</div><div class="pills levels" role="group" aria-label="Zona de la micropigmentación">${micro.map(([, s], i) => `<button type="button" data-act="${i}" aria-pressed="${!i}">${s}</button>`).join('')}</div><p class="fine">El retoque es una sesión aparte: 1 h, 70 €. <a href="micropigmentacion-vic.html">Dudas antes de decidirte</a></p></div>${face}</section>
 
-<section id="mirada"><div class="pin"><canvas id="eye" role="img" aria-label="Ojo ilustrado cuyas pestañas ganan volumen según el efecto elegido"></canvas>
-<div class="eye-copy"><h2>¿Cuánta mirada quieres?</h2><div class="looks">${looks.map(([n, , t]) => { const i = find(n); return `<div class="look"><h3>${i[0].replace('Extensiones ', '')}</h3><p>${t}</p><p class="meta"><b>${euro(i[2])}</b><span>${duration(i[1])}</span></p>${add(i)}</div>`; }).join('')}</div>
-<figure class="lash">${img(...real.mirada)}<figcaption>Pelo a pelo, hecho en el salón</figcaption></figure>
-<div class="pills levels" role="group" aria-label="Efecto de las extensiones">${looks.map(([, s], i) => `<button type="button" data-level="${i}" aria-pressed="${!i}">${s}</button>`).join('')}</div></div></div></section>
-
-<section id="micro"><div class="pin"><div class="micro-copy"><h2>Te despiertas y ya está puesta</h2><div class="acts">${micro.map(([n, s, t]) => { const i = find(n); return `<div class="act"><h3>${s}</h3><p>${t}</p><p class="meta"><b>${euro(i[2])}</b><span>${duration(i[1])}</span></p>${add(i)}</div>`; }).join('')}</div><p class="fine">El retoque es una sesión aparte: 1 h, 70 €. <a href="micropigmentacion-vic.html">Dudas antes de decidirte</a></p></div>${face}</div></section>
+<section id="entrada" aria-label="La entrada y el interior del salón"><figure class="window">${img('fachada', 'Fachada de Casa Glamour: arco de piedra con el rótulo sobre hiedra', 700, 834)}<figcaption>Este es el arco.</figcaption></figure><figure class="window">${img('interior', 'Interior del salón, con hiedra en el techo, bombillas colgadas de cuerdas y la mesa de manicura', 1024, 1024)}<figcaption>Y dentro, un jardín.</figcaption></figure></section>
 
 <section id="carta"><div class="wrap"><div class="head"><h2>La carta entera, con precios</h2><p>Añade lo que quieras. Sumamos el tiempo y el precio por ti.</p></div>
 <div class="tools"><div class="pills" role="group" aria-label="Filtrar por servicio">${rooms.map((r, i) => `<button type="button" data-room="${r.id}" aria-pressed="${!i}">${r.name}</button>`).join('')}</div>
 <label class="search"><span>Buscar en la carta</span><input id="buscar" type="search" autocomplete="off" placeholder="henna, gel, labio…"></label></div>
 <p id="menu-count" class="fine" aria-live="polite"></p>
-<div class="menu">${groups.map((g) => `<div class="menu-group" data-in="${g.room}"><h3>${g.title}</h3><ul>${g.items.map((i) => item(i, g.title + ' ' + rooms.find((r) => r.id === g.room).name)).join('')}</ul></div>`).join('')}</div>
+<div class="menu">${groups.map((g) => `<details class="menu-group" data-in="${g.room}" open><summary><h3>${g.title}</h3></summary><ul>${g.items.map((i) => item(i, g.title + ' ' + rooms.find((r) => r.id === g.room).name)).join('')}</ul></details>`).join('')}</div>
 <p id="menu-none" hidden>No encontramos ese servicio en la carta. <a href="${waHola}">Pregúntanos por WhatsApp</a>: hacemos más cosas de las que caben aquí.</p></div></section>
 
 <section id="frase"><div class="wrap"><blockquote><p>«Es muy guay porque te tranquilizas mucho y desconectas.»</p><footer>Briana, reseña verificada en Treatwell</footer></blockquote>
@@ -167,7 +155,7 @@ const servicePage = (r) => {
   return page({ file, title: `${r.title} | Casa Glamour`, desc: r.meta, cls: 'inner', ld: [salonLd, crumbsLd(r.name, file), faqLd(r.faq), { '@type': 'Service', name: `${r.name} en Vic`, provider: ORG, areaServed: 'Vic', url: `${site.url}/${file}`, hasOfferCatalog: { '@type': 'OfferCatalog', name: r.name, itemListElement: gs.flatMap((g) => g.items.map(offer)) } }],
     body: `<section class="svc-hero"><div class="wrap duo"><div><nav class="crumbs" aria-label="Migas de pan"><a href="index.html">Inicio</a><span aria-hidden="true">/</span><span aria-current="page">${r.name}</span></nav><h1>${r.title}</h1><p class="lead">${r.lead}</p><p>${r.text}</p><div class="ctas"><a class="btn" href="${wa(`Hola, quiero pedir cita para ${r.name.toLowerCase()} en Casa Glamour.`)}">Pedir cita por WhatsApp</a></div></div>${r.id === 'mirada' ? `<figure class="lens">${img(...real.mirada)}</figure>` : `<div class="arch open ${r.id}"><span class="frame"><span class="inside">${inArch(r.id)}</span><span class="leaf l"></span><span class="leaf r"></span></span></div>`}</div></section>${r.id === 'unas' ? `<section class="strip"><div class="hand">${photos.slice(0, 5).map((p) => `<div class="finger">${nail(p)}</div>`).join('')}</div></section>` : ''}
 <section class="pale"><div class="wrap"><h2>Precios</h2><div class="menu">${gs.map((g) => `<div class="menu-group"><h3>${g.title}</h3><ul>${g.items.map((i) => item(i)).join('')}</ul></div>`).join('')}</div></div></section>
-<section class="rosy"><div class="wrap duo"><div><h2>¿Cuál te conviene?</h2><ul class="good">${r.good.map((g) => { const [a, b] = g.split(': '); return `<li><span>${a}</span><b>${b}</b></li>`; }).join('')}</ul></div><div><h2>Preguntas frecuentes</h2><div class="faq">${qa(r.faq)}</div></div></div></section>
+${r.id === 'unas' ? compara : ''}<section class="rosy"><div class="wrap duo"><div><h2>¿Cuál te conviene?</h2><ul class="good">${r.good.map((g) => { const [a, b] = g.split(': '); return `<li><span>${a}</span><b>${b}</b></li>`; }).join('')}</ul></div><div><h2>Preguntas frecuentes</h2><div class="faq">${qa(r.faq)}</div></div></div></section>
 <section class="more"><div class="wrap"><h2>Otras puertas de la casa</h2><div class="doors">${others.map((o) => `<a href="${o.slug}.html">${o.name}<span>desde ${from(o.id)}</span></a>`).join('')}</div></div></section>` });
 };
 

@@ -1,4 +1,4 @@
-// Ojo dibujado en canvas 2D. level 0..3 = efecto de extensiones; zoom 0..1 = entrar por la pupila.
+// Ojo dibujado en canvas 2D. level 0..3 = efecto de extensiones.
 const TAU = Math.PI * 2;
 const mix = (a, b, t) => a + (b - a) * t;
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
@@ -10,17 +10,15 @@ const rnd = (n) => { const x = Math.sin(n * 91.7 + 1.3) * 43758.5453; return x -
 const FANS = [1, 3, 5, 8];
 const PUPIL = '#04100a';
 
-export function drawEye(ctx, w, h, { level, zoom, blink, lx, ly }) {
+export function drawEye(ctx, w, h, { level, blink, lx, ly }) {
   const narrow = w < 800;
-  const unit = narrow ? w * 0.42 : Math.min(w * 0.25, h * 0.43);
-  const cx0 = narrow ? w * 0.5 : w * 0.66, cy0 = narrow ? h * 0.36 : h * 0.57;
-  const S = unit * Math.pow(Math.hypot(w, h) / unit / 0.14, zoom * zoom * (3 - 2 * zoom));
-  const ix = lx * 0.13 * (1 - zoom), iy = -0.07 + ly * 0.07 * (1 - zoom);
+  const unit = narrow ? w * 0.42 : Math.min(w * 0.25, h * 0.38);
+  const cx = narrow ? w * 0.5 : w * 0.66, cy = narrow ? h * 0.4 : h * 0.62;
+  const ix = lx * 0.13, iy = -0.07 + ly * 0.07;
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
   const dpr = ctx.canvas.width / w;
-  const cx = mix(cx0, w / 2, clamp(zoom * 1.6)), cy = mix(cy0, h / 2, clamp(zoom * 1.6));
-  ctx.setTransform(S * dpr, 0, 0, S * dpr, (cx - ix * S * zoom) * dpr, (cy - iy * S * zoom) * dpr);
+  ctx.setTransform(unit * dpr, 0, 0, unit * dpr, cx * dpr, cy * dpr);
 
   const o = 1 - blink;
   const up = [[-1, 0.14], [-0.5, mix(0.42, -0.72, o)], [0.35, mix(0.46, -0.76, o)], [1, -0.1]];
@@ -61,12 +59,9 @@ export function drawEye(ctx, w, h, { level, zoom, blink, lx, ly }) {
   g.addColorStop(0, 'rgba(60,10,24,.55)'); g.addColorStop(1, 'rgba(60,10,24,0)');
   ctx.fillStyle = g; ctx.fillRect(-1.2, -1, 2.4, 1);
   // Reflejo: la puerta en arco del salón
-  const glint = clamp(1 - zoom * 3);
-  if (glint > 0) {
-    ctx.fillStyle = `rgba(255,255,255,${0.95 * glint})`;
-    const dx = ix - 0.17, dy = iy - 0.2;
-    ctx.beginPath(); ctx.moveTo(dx - 0.055, dy + 0.11); ctx.lineTo(dx - 0.055, dy); ctx.arc(dx, dy, 0.055, Math.PI, 0); ctx.lineTo(dx + 0.055, dy + 0.11); ctx.fill();
-  }
+  ctx.fillStyle = 'rgba(255,255,255,.95)';
+  const dx = ix - 0.17, dy = iy - 0.2;
+  ctx.beginPath(); ctx.moveTo(dx - 0.055, dy + 0.11); ctx.lineTo(dx - 0.055, dy); ctx.arc(dx, dy, 0.055, Math.PI, 0); ctx.lineTo(dx + 0.055, dy + 0.11); ctx.fill();
   ctx.restore();
 
   // Línea superior

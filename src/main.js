@@ -5,8 +5,6 @@ import { euro, duration, totals, message, openStatus, dayError } from './logic.m
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
-const seg = (x, a, b) => clamp((x - a) / (b - a));
-const ease = (t) => t * t * (3 - 2 * t);
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
 const PHONE = '34623156675';
@@ -93,7 +91,7 @@ if (search) {
   let room = 'unas';
   const apply = () => {
     const q = plain(search.value.trim());
-    let n = 0;
+    let n = 0, first = true;
     blocks.forEach((g) => {
       let any = 0;
       $$('.item', g).forEach((r) => {
@@ -101,6 +99,7 @@ if (search) {
         r.hidden = !show; any += show; n += show;
       });
       g.hidden = !any;
+      if (any) { g.open = !!q || first; first = false; }
     });
     chips.forEach((c) => c.setAttribute('aria-pressed', !q && c.dataset.room === room));
     $('#menu-none').hidden = n > 0;
@@ -175,45 +174,32 @@ const gl = $('#gl');
 if (gl) {
   try { scene = createScene(gl, { calm }); } catch { root.classList.add('no-gl'); }
 }
-const S = Object.fromEntries(['hero', 'ritual', 'tuya', 'manos', 'entrada', 'casa', 'mirada', 'micro', 'frase'].map((id) => [id, $('#' + id)]));
+const S = Object.fromEntries(['hero', 'tuya', 'mirada'].map((id) => [id, $('#' + id)]));
 let M = {};
 function measure() {
   for (const k in S) if (S[k]) { const r = S[k].getBoundingClientRect(); M[k] = { top: r.top + scrollY, h: r.height }; }
 }
-const pin = (k) => clamp((scrollY - M[k].top) / Math.max(1, M[k].h - innerHeight));
 const near = (k) => M[k] && scrollY + innerHeight > M[k].top - 50 && scrollY < M[k].top + M[k].h + 50;
 
-const steps = $$('#ritual .over .step'), unders = $$('#ritual .under .step'), logo = $('.brand .tiara'), dots = $$('#ritual .dots i');
+const logo = $('.brand .tiara');
 const eye = $('#eye'), ectx = eye?.getContext('2d'), looks = $$('#mirada .look'), lookBtns = $$('#mirada [data-level]');
-const track = $('#track'), arches = $$('.arch'), face = $('#face'), acts = $$('#micro .act');
 const pointer = { x: 0, y: 0 };
 let dock = { x: -0.9, y: 0.9, w: 0.03 };
-let blink = 0, nextBlink = 3, tNow = 0, eyeLevel = 0, mood = '';
+let blink = 0, nextBlink = 3, tNow = 0, eyeLevel = 0, wantLevel = 0, mood = '';
 addEventListener('pointermove', (e) => { pointer.x = (e.clientX / innerWidth) * 2 - 1; pointer.y = (e.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
 function sizes() {
   scene?.resize();
-  if (eye) { const d = Math.min(devicePixelRatio, 1.75); eye.width = innerWidth * d; eye.height = innerHeight * d; }
+  if (eye) { const d = Math.min(devicePixelRatio, 1.75); eye.width = eye.clientWidth * d; eye.height = eye.clientHeight * d; }
   const b = logo.getBoundingClientRect();
   dock = { x: ((b.x + b.width / 2) / innerWidth) * 2 - 1, y: 1 - (b.bottom / innerHeight) * 2, w: b.width / innerWidth };
-  fit();
   measure();
 }
 let lastW = innerWidth;
 addEventListener('resize', () => { if (innerWidth !== lastW || matchMedia('(hover: hover)').matches) { lastW = innerWidth; sizes(); } });
 sizes();
-// Cada verbo ocupa el ancho de la pantalla con su peso máximo
-function fit() {
-  steps.forEach((li, i) => {
-    const v = li.firstElementChild, under = unders[i].firstElementChild;
-    v.style.cssText = 'font-size:100px;font-variation-settings:"wght" 680,"wdth" 125';
-    const w = v.offsetWidth;
-    v.style.cssText = under.style.cssText = `font-size:${((innerWidth * 0.97) / w) * 100}px`;
-  });
-}
 addEventListener('load', measure);
 document.fonts?.ready.then(() => {
-  fit();
   measure();
   // El filtro de la carta cambia el alto de la página: recoloca los enlaces con ancla
   if (location.hash.length > 1) document.getElementById(location.hash.slice(1))?.scrollIntoView();
@@ -228,64 +214,40 @@ function frame(now) {
   const dt = Math.min(0.05, (now - prev) / 1000);
   prev = now; tNow += dt;
 
-  if (S.hero) {
-    const heroP = clamp((scrollY - innerHeight * 0.12) / (innerHeight * 0.95));
-    const step = pin('ritual') * 5.2, end = M.tuya.top + M.tuya.h - innerHeight, exit = Math.max(0, scrollY - (innerWidth / innerHeight > 0.95 ? M.tuya.top : end)), panel = clamp((scrollY + innerHeight - M.tuya.top) / innerHeight);
-    logo.style.opacity = heroP > 0.78 || !scene ? 1 : 0;
-    const stage = scrollY < M.tuya.top + M.tuya.h;
-    gl.style.visibility = stage ? 'visible' : 'hidden';
-    if (stage) {
-      scene?.render({ hero: heroP, step: Math.min(step, 5), exit, panel, px: pointer.x, py: pointer.y, dock }, dt);
-      const n = heroP < 0.6 ? -1 : Math.min(4, Math.floor(step));
-      active(steps, scrollY > M.tuya.top - innerHeight * 0.45 ? -1 : n);
-      dots.forEach((d, i) => d.style.setProperty('--f', clamp(step - i)));
-      setMood(n < 0 ? 'musgo' : ['cereza', 'leche', 'pared', 'musgo', 'laca'][n]);
-      active(unders, steps.findIndex((e) => e.classList.contains('on')));
-      if (n >= 0) for (const v of [unders[n].firstElementChild, steps[n].firstElementChild]) v.style.fontVariationSettings = `"wght" ${Math.round(120 + 560 * clamp((step - n) * 1.3))}, "wdth" ${Math.round(100 + 25 * clamp((step - n) * 1.3))}`;
-      S.hero.style.setProperty('--p', heroP);
-    }
-    if (near('manos')) S.manos.style.setProperty('--p', clamp((scrollY + innerHeight - M.manos.top) / (innerHeight + M.manos.h)));
-    if (near('entrada')) {
-      const p = pin('entrada');
-      S.entrada.style.setProperty('--a', ease(seg(p, 0, 0.42)));
-      S.entrada.style.setProperty('--b', ease(seg(p, 0.5, 0.92)));
-      S.entrada.dataset.at = p < 0.16 ? '' : p < 0.52 ? 'one' : p > 0.8 ? 'two' : '';
-    }
-    if (near('casa')) {
-      const p = pin('casa'), dist = track.scrollWidth - innerWidth;
-      track.style.transform = `translate3d(${-p * dist}px,0,0)`;
-      arches.forEach((a) => {
-        const r = a.getBoundingClientRect(), c = (r.left + r.width / 2) / innerWidth;
-        a.style.setProperty('--o', seg(1.02 - c, 0, 0.42));
-        a.style.setProperty('--x', c - 0.5);
-      });
-    }
-    if (near('mirada')) {
-      const p = pin('mirada'), want = seg(p, 0.06, 0.6) * 3, zoom = seg(p, 0.7, 1);
-      eyeLevel += (want - eyeLevel) * (1 - Math.exp(-dt * 9));
-      if (!calm && tNow > nextBlink) { const q = (tNow - nextBlink) / 0.28; blink = q < 1 ? Math.sin(q * Math.PI) : 0; if (q >= 1) nextBlink = tNow + 3 + Math.random() * 3; }
-      drawEye(ectx, innerWidth, innerHeight, { level: eyeLevel, zoom, blink: zoom > 0 ? 0 : blink, lx: pointer.x, ly: pointer.y });
-      const n = Math.round(want);
-      active(looks, zoom > 0.12 ? -1 : n);
-      lookBtns.forEach((b, i) => b.setAttribute('aria-pressed', i === n));
-      S.mirada.style.setProperty('--z', clamp(zoom * 5));
-    }
-    if (near('micro')) {
-      const p = pin('micro');
-      face.style.setProperty('--ceja', seg(p, 0.04, 0.3));
-      face.style.setProperty('--ojo', seg(p, 0.36, 0.55));
-      face.style.setProperty('--labio', seg(p, 0.62, 0.9));
-      active(acts, p < 0.33 ? 0 : p < 0.59 ? 1 : 2);
-    }
-    if (near('frase')) S.frase.style.setProperty('--p', clamp((scrollY + innerHeight - M.frase.top) / (innerHeight + M.frase.h)));
+  const heroP = clamp((scrollY - innerHeight * 0.12) / (innerHeight * 0.7)), end = M.tuya.top + M.tuya.h;
+  logo.style.opacity = heroP > 0.78 || !scene ? 1 : 0;
+  gl.style.visibility = scrollY < end ? 'visible' : 'hidden';
+  if (scrollY < end) {
+    const exit = Math.max(0, scrollY - (innerWidth / innerHeight > 0.95 ? M.tuya.top : end - innerHeight));
+    scene?.render({ hero: heroP, exit, panel: clamp((scrollY + innerHeight - M.tuya.top) / innerHeight), px: pointer.x, py: pointer.y, dock }, dt);
+    setMood(heroP > 0.6 ? 'laca' : 'musgo');
+    S.hero.style.setProperty('--p', heroP);
+  }
+  if (near('mirada')) {
+    eyeLevel += (wantLevel - eyeLevel) * (1 - Math.exp(-dt * 6));
+    if (!calm && tNow > nextBlink) { const q = (tNow - nextBlink) / 0.28; blink = q < 1 ? Math.sin(q * Math.PI) : 0; if (q >= 1) nextBlink = tNow + 3 + Math.random() * 3; }
+    drawEye(ectx, eye.clientWidth, eye.clientHeight, { level: eyeLevel, blink, lx: pointer.x, ly: pointer.y });
   }
   requestAnimationFrame(frame);
 }
 if (S.hero) requestAnimationFrame(frame);
 
-lookBtns.forEach((b, i) => b.addEventListener('click', () => {
-  scrollTo({ top: M.mirada.top + (M.mirada.h - innerHeight) * (0.06 + 0.54 * (i / 3)), behavior: calm ? 'auto' : 'smooth' });
+const choose = (btns, panels, then) => btns.forEach((b, i) => b.addEventListener('click', () => {
+  btns.forEach((x) => x.setAttribute('aria-pressed', x === b));
+  active(panels, i);
+  then(i);
 }));
+choose(lookBtns, looks, (i) => { wantLevel = i; });
+const face = $('#face');
+choose($$('#micro [data-act]'), $$('#micro .act'), (i) => { face.dataset.paso = i; });
+
+/* Al asomar en pantalla: las puertas se abren y las cejas se dibujan */
+const seen = new IntersectionObserver((es) => es.forEach((e) => {
+  if (!e.isIntersecting) return;
+  seen.unobserve(e.target);
+  if (e.target === face) face.dataset.paso ??= 0; else e.target.classList.add('open');
+}), { threshold: 0.45 });
+$$('#casa .arch, #face').forEach((el) => seen.observe(el));
 
 /* Girar la tiara arrastrando */
 let drag = null;
